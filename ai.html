@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مساعد معرض السيارات</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: #020c1f;
+      color: white;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body::-webkit-scrollbar {
+      width: 10px;
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+
+    body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    body::-webkit-scrollbar-thumb {
+      background: linear-gradient(45deg,#63eaf1,#1d53f5);
+      border-radius: 20px;
+    }
+
+    .header {
+      background: linear-gradient(150deg, rgba(3,20,22,0.98) 0%, rgba(19,25,34,0.98) 100%);
+      backdrop-filter: blur(20px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 40px;
+      height: 90px;
+      position: sticky;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      border-bottom: 2px solid rgba(99,234,241,0.2);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .logo {
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #63eaf1, #1d53f5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 40px rgba(99,234,241,0.4);
+      letter-spacing: 1px;
+      transition: transform 0.3s;
+    }
+
+    .logo:hover {
+      transform: scale(1.05);
+    }
+
+    .nav {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .nav li, .nav a li {
+      list-style: none;
+      color: rgba(255,255,255,0.85);
+      padding: 14px 28px;
+      border-radius: 15px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      font-weight: 600;
+      font-size: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav li:hover, .nav a li:hover {
+      background: linear-gradient(135deg, rgba(99,234,241,0.25), rgba(29,83,245,0.25));
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(99,234,241,0.3);
+      border-color: rgba(99,234,241,0.4);
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .chat-box {
+      width: 80%;
+      margin-right: 10%;
+      margin-left: 10%;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      max-width: 100%;
+      background: rgba(7, 18, 39, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(99, 234, 241, 0.2);
+    }
+
+    .chat-header {
+      padding: 20px;
+      background: linear-gradient(135deg, #1a2537 0%, #0d1623 100%);
+      border-bottom: 2px solid rgba(99, 234, 241, 0.3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .chat-messages {
+      height: 450px;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(2, 12, 31, 0.5);
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(99, 234, 241, 0.3);
+      border-radius: 3px;
+    }
+
+    .msg {
+      padding: 14px 16px;
+      border-radius: 12px;
+      max-width: 85%;
+      white-space: pre-line;
+      animation: slideIn 0.3s ease;
+      line-height: 1.6;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(99,234,241,0.2) 0%, rgba(99,234,241,0.1) 100%);
+      border: 1px solid rgba(99,234,241,0.3);
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .typing {
+      display: flex;
+      gap: 4px;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      max-width: 80px;
+      align-self: flex-start;
+    }
+
+    .typing span {
+      width: 8px;
+      height: 8px;
+      background: #63eaf1;
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(1) { animation-delay: -0.32s; }
+    .typing span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 10px;
+      padding: 20px;
+      border-top: 2px solid rgba(99, 234, 241, 0.3);
+      background: rgba(7, 18, 39, 0.8);
+    }
+
+    input {
+      flex: 1;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #63eaf1;
+      background: rgba(255,255,255,0.08);
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.4);
+    }
+
+    button {
+      background: linear-gradient(135deg, #63eaf1 0%, #4dd4e0 100%);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #020c1f;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(99, 234, 241, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .clear-btn {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    .clear-btn:hover {
+      background: rgba(239, 68, 68, 0.3);
+      box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .car-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(99, 234, 241, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 8px 0;
+    }
+
+    .car-name {
+      font-weight: 600;
+      color: #63eaf1;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .car-details {
+      font-size: 13px;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .car-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+
+    .highlight {
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .menu {
+      width: 380px;
+      height: calc(100vh - 90px);
+      overflow-y: auto;
+      position: fixed;
+      background: linear-gradient(150deg, rgba(3,20,22,0.98) 0%, rgba(19,25,34,0.98) 100%);
+      backdrop-filter: blur(20px);
+      z-index: 999;
+      top: 90px;
+      right: 0;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      transform: translateX(100%);
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      border-right: 2px solid rgba(99,234,241,0.2);
+      box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+    }
+
+    .menu.active {
+      transform: translateX(0);
+    }
+
+    .menu ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 20px;
+    }
+
+    .menu ul li {
+      color: white;
+      padding: 18px 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      margin-bottom: 10px;
+    }
+
+    .toggle {
+        display: none;
+      width: 35px;
+      height: 35px;
+      cursor: pointer;
+      transition: all 0.4s;
+      filter: drop-shadow(0 0 8px rgba(99,234,241,0.5));
+    }
+
+    .menu ul li:hover {
+      background: linear-gradient(135deg, rgba(99,234,241,0.2), rgba(29,83,245,0.15));
+      transform: translateX(-5px);
+      box-shadow: 0 4px 15px rgba(99,234,241,0.2);
+    }
+
+    .menu-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 15px;
+      color: #63eaf1;
+      text-shadow: 0 0 20px rgba(99,234,241,0.3);
+    }
+
+    @media(max-width: 768px) {
+      .header {
+        padding: 0 20px;
+        height: 70px;
+      }
+
+      .logo {
+        font-size: 24px;
+      }
+
+      .nav {
+        gap: 8px;
+      }
+
+      .nav li, .nav a li {
+        padding: 10px 16px;
+        font-size: 0.85rem;
+      }
+
+      .toggle {
+        width: 30px;
+        height: 30px;
+      }
+
+      .menu {
+        width: 320px;
+        top: 70px;
+        height: calc(100vh - 70px);
+        padding: 20px;
+      }
+    }
+    /* ====================================
+   MEDIA QUERIES - RESPONSIVE DESIGN
+   ==================================== */
+
+/* ============================================
+   1. شاشات كبيرة جداً (Large Desktops)
+   من 1920px فما فوق
+   ============================================ */
+@media (min-width: 1920px) {
+    .header {
+        padding: 0 80px;
+        height: 100px;
+    }
+
+    .logo {
+        font-size: 42px;
+    }
+
+    .nav li, .nav a li {
+        padding: 16px 32px;
+        font-size: 18px;
+    }
+
+    .hero-content h1 {
+        font-size: 5rem;
+    }
+
+    .hero-content p {
+        font-size: 1.6rem;
+    }
+
+    .btn {
+        padding: 20px 50px;
+        font-size: 1.2rem;
+    }
+
+    .section-title {
+        font-size: 3rem;
+    }
+
+    .cars_shop, .cars-grid {
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 45px;
+        padding: 80px 60px;
+    }
+
+    .chat-box {
+        width: 70%;
+        margin-right: 15%;
+        margin-left: 15%;
+    }
+}
+
+/* ============================================
+   2. شاشات متوسطة - كبيرة (Desktops)
+   من 1440px إلى 1919px
+   ============================================ */
+@media (max-width: 1919px) and (min-width: 1440px) {
+    .header {
+        padding: 0 60px;
+    }
+
+    .cars_shop, .cars-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 35px;
+    }
+
+    .modal-content {
+        padding: 35px;
+    }
+}
+
+/* ============================================
+   3. شاشات متوسطة (Laptops & Small Desktops)
+   من 1200px إلى 1439px
+   ============================================ */
+@media (max-width: 1439px) and (min-width: 1200px) {
+    .header {
+        padding: 0 50px;
+        height: 85px;
+    }
+
+    .logo {
+        font-size: 32px;
+    }
+
+    .hero-content h1 {
+        font-size: 3.5rem;
+    }
+
+    .hero-content p {
+        font-size: 1.3rem;
+    }
+
+    .cars_shop, .cars-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 30px;
+        padding: 60px 40px;
+    }
+
+    .modal-content {
+        grid-template-columns: 1fr;
+        max-width: 900px;
+    }
+
+    .modal-car-details {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-grid {
+        gap: 40px;
+    }
+
+    .chat-box {
+        width: 85%;
+        margin-right: 7.5%;
+        margin-left: 7.5%;
+    }
+}
+
+/* ============================================
+   4. شاشات صغيرة - متوسطة (Tablets Landscape)
+   من 992px إلى 1199px
+   ============================================ */
+@media (max-width: 1199px) and (min-width: 992px) {
+    .header {
+        padding: 0 40px;
+        height: 80px;
+    }
+
+    .logo {
+        font-size: 28px;
+    }
+
+    .nav {
+        gap: 12px;
+    }
+
+    .nav li, .nav a li {
+        padding: 12px 24px;
+        font-size: 15px;
+    }
+
+    .hero-content h1 {
+        font-size: 3rem;
+    }
+
+    .hero-content p {
+        font-size: 1.2rem;
+    }
+
+    .btn {
+        padding: 16px 35px;
+        font-size: 1rem;
+    }
+
+    .section {
+        padding: 60px 30px;
+    }
+
+    .section-title {
+        font-size: 2.2rem;
+        margin-bottom: 40px;
+    }
+
+    .cars_shop, .cars-grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 25px;
+        padding: 50px 30px;
+    }
+
+    .car-card img, .cars img {
+        height: 200px;
+    }
+
+    .modal-content {
+        grid-template-columns: 1fr;
+        max-width: 800px;
+        padding: 30px;
+    }
+
+    .modal-car-details {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .modal-details-list {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .contact-section {
+        padding: 60px 30px;
+        margin: 30px;
+    }
+
+    .chat-box {
+        width: 90%;
+        margin-right: 5%;
+        margin-left: 5%;
+    }
+
+    .chat-messages {
+        height: 400px;
+    }
+
+    .menu {
+        width: 350px;
+        padding: 25px;
+    }
+}
+
+/* ============================================
+   5. التابلت العمودي (Tablets Portrait)
+   من 768px إلى 991px
+   ============================================ */
+@media (max-width: 991px) and (min-width: 768px) {
+    .header {
+        padding: 0 30px;
+        height: 75px;
+    }
+
+    .logo {
+        font-size: 26px;
+    }
+
+    .nav {
+        gap: 10px;
+    }
+
+    .nav li, .nav a li {
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+
+
+
+    .hero {
+        height: auto;
+        min-height: 500px;
+        padding: 60px 0;
+    }
+
+    .hero-content {
+        padding: 30px;
+    }
+
+    .hero-content h1 {
+        font-size: 2.8rem;
+    }
+
+    .hero-content p {
+        font-size: 1.15rem;
+        margin-bottom: 30px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .btn {
+        width: 100%;
+        max-width: 400px;
+        padding: 15px 30px;
+    }
+
+    .section {
+        padding: 50px 25px;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        margin-bottom: 35px;
+    }
+
+    .cars_shop, .cars-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        padding: 40px 25px;
+    }
+
+    .cars, .car-card {
+        min-width: 0;
+    }
+
+    .car-card img, .cars img {
+        height: 180px;
+    }
+
+    .car-info, .car-details-summary {
+        padding: 18px;
+    }
+
+    .car-info h3, .car-details-summary h4 {
+        font-size: 1.15rem;
+    }
+
+    .car-price {
+        font-size: 1.5rem;
+    }
+
+    .modal-content {
+        width: 95%;
+        max-width: 700px;
+        padding: 25px;
+        max-height: 85vh;
+    }
+
+    .modal-car-details {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .modal-car-image {
+        height: 300px;
+    }
+
+    .modal-details-list {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .contact-section {
+        padding: 50px 25px;
+        margin: 25px;
+        border-radius: 25px;
+    }
+
+    .contact-info h3 {
+        font-size: 1.8rem;
+    }
+
+    .chat-box {
+        width: 90%;
+        margin: 20px 5%;
+    }
+
+    .chat-messages {
+        height: 380px;
+    }
+
+    .menu {
+        width: 320px;
+        top: 75px;
+        height: calc(100vh - 75px);
+        padding: 20px;
+    }
+
+    .menu-title {
+        font-size: 1.3rem;
+    }
+
+    .chat-float {
+        width: 60px;
+        height: 60px;
+        bottom: 25px;
+        left: 25px;
+    }
+
+    .chat-float span {
+        font-size: 1.8rem;
+    }
+}
+
+/* ============================================
+   6. الهواتف الكبيرة (Large Phones)
+   من 576px إلى 767px
+   ============================================ */
+@media (max-width: 767px) and (min-width: 576px) {
+    .header {
+        padding: 0 20px;
+        height: 70px;
+        flex-wrap: wrap;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .nav a li {
+        display: none;
+    }
+
+    .toggle {
+        display: block;
+   
+    }
+
+    .hero {
+        height: auto;
+        min-height: 450px;
+        padding: 50px 0;
+    }
+
+    .hero-content {
+        padding: 25px;
+    }
+
+    .hero-content h1 {
+        font-size: 2.2rem;
+        margin-bottom: 20px;
+    }
+
+    .hero-content p {
+        font-size: 1.05rem;
+        margin-bottom: 25px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 14px 28px;
+        font-size: 0.95rem;
+    }
+
+    .section {
+        padding: 40px 20px;
+    }
+
+    .section-title {
+        font-size: 1.8rem;
+        margin-bottom: 30px;
+    }
+
+    .cars_shop, .cars-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 30px 20px;
+    }
+
+    .cars, .car-card {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .car-card img, .cars img {
+        height: 200px;
+    }
+
+    .car-info, .car-details-summary {
+        padding: 20px;
+    }
+
+    .car-info h3, .car-details-summary h4 {
+        font-size: 1.2rem;
+    }
+
+    .car-info p, .car-details-summary p {
+        font-size: 0.9rem;
+    }
+
+    .car-price {
+        font-size: 1.6rem;
+    }
+
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-close-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 2rem;
+        top: 15px;
+        left: 15px;
+    }
+
+
+    .menu {
+        width: 280px;
+        top: 70px;
+        height: calc(100vh - 70px);
+        padding: 20px;
+    }
+
+    .menu ul li {
+        padding: 15px 12px;
+        font-size: 14px;
+    }
+
+    .menu-title {
+        font-size: 1.2rem;
+    }
+
+    .secret_code, .admin-form input, .admin-form textarea, .admin-form select {
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+
+    .admin-form button {
+        padding: 14px;
+        font-size: 15px;
+    }
+}
+/* ============================================
+   7. الهواتف المتوسطة (Medium Phones)
+   من 400px إلى 575px
+   ============================================ */
+@media (max-width: 575px) and (min-width: 400px) {
+    .header {
+        padding: 0 15px;
+        height: 65px;
+    }
+
+    .logo {
+        font-size: 20px;
+    }
+
+      .nav a li {
+        display: none;
+    }
+
+    .toggle {
+        display: block;
+   
+    }
+    .hero {
+        height: auto;
+        min-height: 400px;
+        padding: 40px 0;
+    }
+
+    .hero-content {
+        padding: 20px;
+    }
+
+    .hero-content h1 {
+        font-size: 1.9rem;
+        margin-bottom: 18px;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+        margin-bottom: 20px;
+        line-height: 1.6;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 13px 25px;
+        font-size: 0.9rem;
+        border-radius: 12px;
+    }
+
+    .section {
+        padding: 35px 15px;
+    }
+
+    .section-title {
+        font-size: 1.6rem;
+        margin-bottom: 25px;
+    }
+
+    .cars_shop, .cars-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 25px 15px;
+    }
+
+    .cars, .car-card {
+        width: 100%;
+    }
+
+    .car-card img, .cars img {
+        height: 180px;
+    }
+
+    .car-info, .car-details-summary {
+        padding: 18px;
+    }
+
+    .car-info h3, .car-details-summary h4 {
+        font-size: 1.1rem;
+    }
+
+    .car-info p, .car-details-summary p {
+        font-size: 0.88rem;
+    }
+
+    .car-price {
+        font-size: 1.5rem;
+        padding-top: 10px;
+    }
+
+    .modal-content {
+        width: 98%;
+        padding: 18px;
+        border-radius: 20px;
+    }
+
+    .modal-close-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1.8rem;
+        top: 12px;
+        left: 12px;
+    }
+
+    .modal-car-image {
+        height: 220px;
+        border-radius: 15px;
+    }
+
+    .contact-section {
+        padding: 35px 15px;
+        margin: 15px;
+        border-radius: 18px;
+    }
+
+    .contact-info h3 {
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+    }
+
+    .contact-item {
+        padding: 14px;
+        margin-bottom: 15px;
+    }
+
+    .contact-icon {
+        font-size: 1.3rem;
+    }
+
+    .contact-text h4 {
+        font-size: 0.95rem;
+    }
+
+    .contact-text p {
+        font-size: 0.88rem;
+    }
+
+
+
+
+
+    .header-title {
+        font-size: 15px;
+    }
+
+    .clear-btn {
+        padding: 7px 14px;
+        font-size: 12px;
+    }
+
+  
+
+    .msg {
+        max-width: 88%;
+        padding: 11px 13px;
+        font-size: 13px;
+    }
+
+
+
+
+    .menu {
+        width: 260px;
+        top: 65px;
+        height: calc(100vh - 65px);
+        padding: 18px;
+    }
+
+    .menu ul li {
+        padding: 14px 12px;
+        font-size: 13px;
+    }
+
+    .menu-title {
+        font-size: 1.15rem;
+    }
+
+    .secret_code, .admin-form input, .admin-form textarea, .admin-form select {
+        padding: 11px 15px;
+        font-size: 13px;
+    }
+
+    .admin-form button {
+        padding: 13px;
+        font-size: 14px;
+    }
+
+    .file-input-label {
+        padding: 14px;
+        font-size: 13px;
+    }
+
+
+    .car-card {
+        min-width: 0;
+    }
+}
+
+/* ============================================
+   8. الهواتف الصغيرة (Small Phones)
+   أقل من 400px
+   ============================================ */
+@media (max-width: 399px) {
+    .header {
+        padding: 0 12px;
+        height: 60px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+    .nav a li {
+        display: none;
+    }
+
+    .toggle {
+        display: block;
+   
+    }
+
+
+  
+
+    .menu {
+        width: 240px;
+        top: 60px;
+        height: calc(100vh - 60px);
+        padding: 15px;
+    }
+
+    .menu ul li {
+        padding: 12px 10px;
+        font-size: 12px;
+        margin-bottom: 8px;
+        border-radius: 10px;
+    }
+
+    .menu-title {
+        font-size: 1.1rem;
+        margin-bottom: 12px;
+    }
+
+    .secret_code, .admin-form input, .admin-form textarea, .admin-form select {
+        padding: 10px 14px;
+        font-size: 12px;
+        border-radius: 10px;
+    }
+
+    .admin-form button {
+        padding: 12px;
+        font-size: 13px;
+        border-radius: 10px;
+    }
+
+    .file-input-label {
+        padding: 12px;
+        font-size: 12px;
+        border-radius: 10px;
+    }
+
+    #admin-panel-container {
+        padding: 20px;
+        border-radius: 15px;
+        gap: 20px;
+    }
+
+ 
+
+    .notification {
+        top: 70px;
+        right: 10px;
+        padding: 14px 20px;
+        font-size: 0.9rem;
+        border-radius: 12px;
+    }
+
+    .car-card::before {
+        display: none;
+    }
+
+    body::-webkit-scrollbar {
+        width: 6px;
+    }
+}
+
+/* ============================================
+   9. تحسينات إضافية للشاشات الصغيرة جداً
+   أقل من 320px (للأجهزة القديمة)
+   ============================================ */
+@media (max-width: 319px) {
+    .header {
+        height: 55px;
+        padding: 0 10px;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+       .nav a li {
+        display: none;
+    }
+
+    .toggle {
+        display: block;
+   
+    }
+
+    .hero-content h1 {
+        font-size: 1.5rem;
+    }
+
+    .hero-content p {
+        font-size: 0.88rem;
+    }
+
+    .btn {
+        padding: 11px 20px;
+        font-size: 0.8rem;
+    }
+
+    .section-title {
+        font-size: 1.35rem;
+    }
+
+    .car-card img, .cars img {
+        height: 140px;
+    }
+
+    .car-info h3, .car-details-summary h4 {
+        font-size: 1rem;
+    }
+
+    .car-price {
+        font-size: 1.3rem;
+    }
+
+    .chat-messages {
+        height: 280px;
+    }
+
+    .menu {
+        width: 220px;
+    }
+
+ 
+}
+
+
+
+/* ============================================
+   11. وضع المناظر الطبيعية للهواتف
+   (Landscape Orientation)
+   ============================================ */
+@media (max-width: 991px) and (orientation: landscape) {
+    .hero {
+        height: auto;
+        min-height: 400px;
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+        margin-bottom: 15px;
+    }
+
+    .hero-content p {
+        font-size: 1rem;
+        margin-bottom: 20px;
+    }
+
+    .hero-buttons {
+        flex-direction: row;
+        gap: 15px;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        font-size: 0.9rem;
+    }
+
+    .chat-messages {
+        height: 250px;
+    }
+
+    .modal-content {
+        max-height: 85vh;
+    }
+
+    .cars_shop, .cars-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ============================================
+   12. تحسينات خاصة للآيفون والأجهزة بنوتش
+   ============================================ */
+@supports (padding: max(0px)) {
+    .header {
+        padding-right: max(40px, env(safe-area-inset-right));
+        padding-left: max(40px, env(safe-area-inset-left));
+    }
+
+ }
+
+    .menu {
+        padding-right: max(30px, env(safe-area-inset-right));
+    }
+
+    @media (max-width: 767px) {
+        .header {
+            padding-right: max(15px, env(safe-area-inset-right));
+            padding-left: max(15px, env(safe-area-inset-left));
+        }
+
+     
+    
+}
+
+/* ============================================
+   13. تحسينات للشاشات ذات النسب غير المعتادة
+   (Unusual Aspect Ratios)
+   ============================================ */
+@media (min-aspect-ratio: 16/9) and (max-width: 991px) {
+    .hero {
+        min-height: 350px;
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+}
+
+@media (max-aspect-ratio: 9/16) {
+    .modal-content {
+        max-height: 95vh;
+    }
+
+    .chat-messages {
+        height: 300px;
+    }
+}
+
+/* ============================================
+   14. تحسينات للوضع الداكن (Dark Mode Support)
+   ============================================ */
+@media (prefers-color-scheme: dark) {
+    /* المتصفح يفضل الوضع الداكن - التصميم الحالي داكن بالفعل */
+    body::before {
+        opacity: 0.9;
+    }
+}
+
+/* ============================================
+   15. تحسينات لتقليل الحركة (Reduced Motion)
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .hero-bg {
+        animation: none !important;
+    }
+
+    body::before {
+        animation: none !important;
+    }
+
+    .status-dot {
+        animation: none !important;
+    }
+
+    .typing span {
+        animation: none !important;
+    }
+
+    .chat-float {
+        animation: none !important;
+    }
+}
+
+/* ============================================
+   16. تحسينات لزيادة التباين (High Contrast)
+   ============================================ */
+@media (prefers-contrast: high) {
+    .header {
+        border-bottom: 3px solid #63eaf1;
+    }
+
+    .nav li, .nav a li {
+        border: 2px solid rgba(255,255,255,0.3);
+    }
+
+    .car-card, .cars {
+        border: 2px solid #63eaf1;
+    }
+
+    .btn-primary {
+        border: 2px solid #1d53f5;
+    }
+
+    .btn-secondary {
+        border: 3px solid #63eaf1;
+    }
+}
+
+/* ============================================
+   17. تحسينات خاصة بأجهزة iPad Pro
+   ============================================ */
+@media only screen 
+    and (min-width: 1024px) 
+    and (max-width: 1366px)
+    and (-webkit-min-device-pixel-ratio: 2) {
+    
+    .cars_shop, .cars-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+    }
+
+    .modal-content {
+        max-width: 1000px;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .modal-car-details {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ============================================
+   18. تحسينات خاصة بأجهزة iPad Mini
+   ============================================ */
+@media only screen 
+    and (min-width: 768px) 
+    and (max-width: 1024px)
+    and (-webkit-min-device-pixel-ratio: 2) {
+    
+    .cars_shop, .cars-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+    }
+
+    .hero-content h1 {
+        font-size: 2.8rem;
+    }
+}
+
+
+
+/* ============================================
+   22. تحسينات لوضع ملء الشاشة
+   ============================================ */
+@media all and (display-mode: fullscreen) {
+    .header {
+        position: fixed;
+    }
+
+    .hero {
+        padding-top: 90px;
+    }
+}
+
+/* ============================================
+   23. تحسينات للشاشات الطويلة جداً
+   ============================================ */
+@media (min-height: 900px) {
+
+    .modal-content {
+        max-height: 850px;
+    }
+
+    .hero {
+        min-height: 600px;
+    }
+}
+
+/* ============================================
+   24. تحسينات للشاشات القصيرة جداً
+   ============================================ */
+@media (max-height: 600px) {
+
+
+    .modal-content {
+        max-height: 90vh;
+        padding: 20px;
+    }
+
+    .hero {
+        min-height: 400px;
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+        margin-bottom: 15px;
+    }
+
+    .section {
+        padding: 40px 20px;
+    }
+}
+
+/* ============================================
+   25. أجهزة Samsung Galaxy Fold وشاشات قابلة للطي
+   ============================================ */
+@media (max-width: 653px) and (min-width: 280px) {
+    .cars_shop, .cars-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-content {
+        width: 98%;
+        padding: 15px;
+    }
+
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* وضع الشاشة المطوية */
+@media (max-width: 280px) {
+    .header {
+        flex-direction: column;
+        height: auto;
+        padding: 10px;
+    }
+
+    .logo {
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .cars_shop, .cars-grid {
+        padding: 15px 8px;
+    }
+}
+
+
+
+  </style>
+</head>
+<body>
+  <div class="header">
+        <div class="logo">عبد الرحمن السواح</div>
+        <nav class="nav">
+                            <img src="Frame 19.png"  alt="القائمة" class="toggle" id="menu-toggle">
+
+            <a href="index.html"><li>الرئيسية</li></a>
+            <a href="cars.html"><li>السيارات</li></a>
+            <a href="#"><li>المساعد الذكي</li></a>
+        </nav>
+    </div>
+
+ <div class="menu" id="side-menu">
+        <div class="category-section" id="category-section">
+            <h3 class="menu-title">القائمة</h3>
+            <ul id="category-list">
+              
+
+            <a href="index.html"><li>الرئيسية</li></a>
+            <a href="cars.html"><li>السيارات</li></a>
+            <a href="#"><li>المساعد الذكي</li></a>
+            </ul>
+        </div>
+ </div>
+
+  <div class="chat-box">
+    <div class="chat-header">
+      <div class="header-title">
+        <span class="status-dot"></span>
+        <div>مساعد Elsawah AI الذكي</div>
+      </div>
+      <button class="clear-btn" id="clear">مسح المحادثة</button>
+    </div>
+    <div id="messages" class="chat-messages">
+      <div class="msg bot">مساعد Elsawah AI 🚗
+
+أنا مساعدك الذكي، أفهم كلامك بشكل طبيعي وأقدر أساعدك في:
+
+✨ البحث عن السيارات المناسبة ليك
+💰 معرفة الأسعار والعروض
+📍 عنوان المعرض ومواعيد العمل
+💳 التقسيط والدفع
+⚖️ مقارنة السيارات ببعضها
+
+اتكلم معايا عادي، أنا هفهمك حتى لو في أخطاء إملائية!</div>
+    </div>
+    <div class="chat-input">
+      <input id="input" placeholder="اتكلم معايا بشكل طبيعي... مثلاً: عايز عربية رياضية بسعر كويس">
+      <button id="send">إرسال</button>
+    </div>
+  </div>
+
+  <script>
+    // ====== Supabase إعداد ======
+    const supabaseUrl = "https://mgcbhtnhxyaybpmqmgny.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1nY2JodG5oeHlheWJwbXFtZ255Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4ODQ0NTgsImV4cCI6MjA3NDQ2MDQ1OH0.45IGnbt4zjlJCHVFApNaJ_13E4Iz0eea-XBrLR0-umg";
+    const db = supabase.createClient(supabaseUrl, supabaseKey);
+    const CAR_TABLE = 'cars';
+    
+    const menuToggle = document.getElementById('menu-toggle');
+    const sideMenu = document.getElementById('side-menu');
+
+    // قاعدة البيانات المحلية
+    let carsDatabase = [];
+    let conversationContext = [];
+
+    // ====== قاعدة بيانات المحادثة الضخمة ======
+    const CONVERSATION_DATABASE = {
+      // أنماط التحية
+      greetings: {
+        patterns: ['مرحبا', 'هلا', 'اهلا', 'السلام', 'صباح', 'مساء', 'هاي', 'hello', 'hi', 'سلام', 'ازيك', 'عامل ايه', 'كيف حالك'],
+        responses: [
+          'أهلاً وسهلاً! 😊 أنا مساعدك Elsawah AI، جاهز أساعدك تلاقي العربية المناسبة ليك!',
+          'مرحباً بيك! 🚗 قولي عايز إيه وأنا هساعدك بكل التفاصيل',
+          'أهلاً بحضرتك! أنا هنا عشان أسهل عليك اختيار السيارة المثالية',
+          'يا هلا! نورت المعرض الإلكتروني بتاعنا 🌟 إزاي أقدر أخدمك؟'
+        ]
+      },
+
+      // أنماط البحث عن سيارات
+      searchPatterns: {
+        byBrand: ['بي ام', 'bmw', 'مرسيدس', 'mercedes', 'بنز', 'اودي', 'audi', 'تويوتا', 'toyota', 'هوندا', 'honda', 'نيسان', 'nissan', 'فورد', 'ford', 'شيفروليه', 'chevrolet', 'كيا', 'kia', 'هيونداي', 'hyundai', 'مازدا', 'mazda', 'لكزس', 'lexus', 'جيب', 'jeep', 'لاند روفر', 'land rover', 'رنج روفر', 'range rover', 'فولكس', 'volkswagen'],
+        byType: ['رياضية', 'سيدان', 'suv', 'اس يو في', 'كروس اوفر', 'هاتشباك', 'بيك اب', 'فان', 'كوبيه', 'كابورليه'],
+        byPrice: ['رخيص', 'غالي', 'متوسط', 'اقتصادي', 'موفر', 'فخم'],
+        byCondition: ['جديد', 'زيرو', 'مستعمل', 'استعمال'],
+        byFeatures: ['اوتوماتيك', 'مانيوال', 'فتحة سقف', 'جلد', 'شاشة', 'كاميرا', 'سنسر', 'abs', 'ايرباج']
+      },
+
+      // أنماط الأسئلة
+      questionPatterns: {
+        price: ['كام', 'بكام', 'ثمن', 'تمن', 'سعر', 'قيمة', 'فلوس', 'price'],
+        availability: ['متوفر', 'موجود', 'متاح', 'عندكو', 'عندك', 'available'],
+        location: ['فين', 'وين', 'عنوان', 'موقع', 'امكن', 'مكان', 'address', 'location'],
+        hours: ['مواعيد', 'ساعات', 'العمل', 'فاتح', 'مفتوح', 'امتى', 'متى', 'hours'],
+        installment: ['تقسيط', 'قسط', 'اقساط', 'بالتقسيط', 'installment'],
+        comparison: ['قارن', 'مقارنة', 'افضل', 'احسن', 'الفرق', 'مين احسن', 'ايهما', 'versus', 'vs', 'compare'],
+        features: ['مواصفات', 'امكانيات', 'مميزات', 'خصائص', 'فيتشر', 'features'],
+        recommendation: ['اقترح', 'انصح', 'رشح', 'احسن حاجة', 'ايه رأيك', 'recommend']
+      },
+
+      // تصحيح الأخطاء الإملائية الشائعة
+      spellingCorrections: {
+        // أسماء السيارات
+        'بي ام': 'bmw', 'بي ام دبليو': 'bmw', 'بي ام و': 'bmw', 'بى ام': 'bmw',
+        'بنز': 'mercedes', 'مرسيدس': 'mercedes', 'مرسديس': 'mercedes', 'ميرسيدس': 'mercedes',
+        'اودي': 'audi', 'أودي': 'audi', 'اودى': 'audi',
+        'فولكس': 'volkswagen', 'فولكس فاجن': 'volkswagen', 'فلكس': 'volkswagen',
+        'تويوتا': 'toyota', 'تويتا': 'toyota', 'تويوطا': 'toyota',
+        'هوندايهوندا': 'hyundai', 'هيونداي': 'hyundai', 'هونداى': 'hyundai',
+        'كيا': 'kia', 'كيه': 'kia',
+        'شيفروليه': 'chevrolet', 'شيفروليي': 'chevrolet', 'شيفى': 'chevrolet',
+        'فورد': 'ford', 'فوورد': 'ford',
+        'نيسان': 'nissan',
+        'هوندا': 'honda', 'هونده': 'honda',
+        'مازدا': 'mazda', 'مازده': 'mazda',
+        'لكزس': 'lexus', 'ليكزس': 'lexus', 'لكزاس': 'lexus',
+        'جيب': 'jeep',
+        'لاند روفر': 'land rover', 'لاندروفر': 'land rover',
+        'رنج روفر': 'range rover', 'رينج روفر': 'range rover',
+        
+        // كلمات عامة
+        'عايز': 'محتاج', 'عاوز': 'محتاج', 'اريد': 'محتاج', 'ابغى': 'محتاج',
+        'عربية': 'سيارة', 'عربيه': 'سيارة', 'سياره': 'سيارة',
+        'كام': 'سعر', 'بكام': 'سعر', 'ثمن': 'سعر', 'تمن': 'سعر',
+        'فين': 'عنوان', 'وين': 'عنوان', 'امكن': 'عنوان',
+        'موجود': 'متوفر', 'موجوده': 'متوفر', 'عندكو': 'متوفر', 'عندك': 'متوفر',
+        'زيرو': 'جديد', 'زيروو': 'جديد', 'صفر': 'جديد',
+        'مستعمل': 'استعمال', 'مستعمله': 'استعمال', 'يوزد': 'استعمال',
+        'قسط': 'تقسيط', 'اقساط': 'تقسيط', 'بالتقسيط': 'تقسيط',
+        'احسن': 'أفضل', 'اجود': 'أفضل', 'احلى': 'أفضل',
+        'رخيص': 'رخيصة', 'رخيصه': 'رخيصة', 'ارخص': 'رخيصة',
+        'غالي': 'غالية', 'غاليه': 'غالية', 'اغلى': 'غالية',
+        'كبير': 'كبيرة', 'كبيره': 'كبيرة',
+        'صغير': 'صغيرة', 'صغيره': 'صغيرة',
+        'سريع': 'سريعة', 'سريعه': 'سريعة',
+        'اقتصادي': 'اقتصادية', 'اقتصاديه': 'اقتصادية', 'موفر': 'اقتصادية'
+      },
+
+      // ردود عدم التوفر
+      notAvailableResponses: [
+        'للأسف، {carName} مش متوفرة عندنا حالياً 😔\n\nبس عندي بدائل ممتازة ممكن تعجبك! عايز أعرضها عليك؟',
+        'حالياً {carName} غير متاحة في المعرض ❌\n\nلكن ممكن:\n• أعرض عليك سيارات مشابهة\n• أخدلك رقمك وأبلغك لما تتوفر\n• أساعدك تلاقي بديل أفضل',
+        '{carName} مش موجودة دلوقتي للأسف 🚫\n\nبس متقلقش! عندنا خيارات تانية رائعة في نفس الفئة والسعر. حابب أقترح عليك؟',
+        'الموديل ده ({carName}) مش متاح حالياً 💔\n\nممكن نشوف مع بعض:\n✅ سيارات مشابهة في نفس الفئة\n✅ أحدث الموديلات المتوفرة\n✅ أفضل العروض الحالية'
+      ],
+
+      // ردود ذكية للسياق
+      contextualResponses: {
+        positive: ['تمام', 'كويس', 'موافق', 'ماشي', 'اوكي', 'ok', 'حلو', 'جميل', 'ممتاز', 'رائع'],
+        negative: ['لا', 'مش كويس', 'مش حلو', 'غالي اوي', 'رخيص اوي', 'مش عايز'],
+        confused: ['مش فاهم', 'ايه ده', 'يعني', 'قصدك', 'what', 'هاه'],
+        thanks: ['شكرا', 'تسلم', 'مشكور', 'thanks', 'thank you', 'ميرسي']
+      }
+    };
+
+    // ====== محرك تصحيح الأخطاء المتطور ======
+    function correctSpelling(text) {
+      let corrected = text.toLowerCase().trim();
+      
+      // تطبيق جميع التصحيحات
+      for (const [wrong, correct] of Object.entries(CONVERSATION_DATABASE.spellingCorrections)) {
+        const regex = new RegExp('\\b' + wrong.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'gi');
+        corrected = corrected.replace(regex, correct);
+      }
+      
+      return corrected;
+    }
+
+    // ====== محرك فهم اللغة الطبيعية المتطور ======
+    function advancedNLU(userMessage) {
+      const corrected = correctSpelling(userMessage);
+      const lower = corrected.toLowerCase();
+      const original = userMessage.toLowerCase();
+      
+      const analysis = {
+        intent: 'unknown',
+        entities: {
+          carBrands: [],
+          carTypes: [],
+          models: [],
+          prices: [],
+          colors: [],
+          conditions: [],
+          features: [],
+          requestedCarName: null
+        },
+        sentiment: 'neutral',
+        confidence: 0,
+        searchedButNotFound: false
+      };
+
+      // استخراج الأرقام للسعر
+      const numbers = extractNumbers(lower);
+      if (numbers.length > 0) {
+        analysis.entities.prices = numbers;
+      }
+
+      // تحديد النية من الأنماط
+      if (CONVERSATION_DATABASE.greetings.patterns.some(p => lower.includes(p))) {
+        analysis.intent = 'greeting';
+        analysis.confidence = 0.9;
+      }
+
+      // البحث في قاعدة البيانات بذكاء
+      let searchTerms = [];
+      CONVERSATION_DATABASE.searchPatterns.byBrand.forEach(brand => {
+        if (lower.includes(brand)) {
+          searchTerms.push(brand);
+          analysis.entities.carBrands.push(brand);
+        }
+      });
+
+      // البحث عن السيارات في قاعدة البيانات
+      if (searchTerms.length > 0 || numbers.length > 0) {
+        carsDatabase.forEach(car => {
+          const carName = (car.name || '').toLowerCase();
+          const carModel = (car.model || '').toLowerCase();
+          const carFull = `${carName} ${carModel}`.toLowerCase();
+          
+          let matched = false;
+          
+          // مطابقة بالماركة
+          searchTerms.forEach(term => {
+            if (carName.includes(term) || carFull.includes(term) || 
+                similarity(term, carName) > 0.6) {
+              matched = true;
+            }
+          });
+          
+          // مطابقة بالسعر
+          if (numbers.length > 0 && !matched) {
+            const carPrice = parseInt(car.price) || 0;
+            numbers.forEach(targetPrice => {
+              if (Math.abs(carPrice - targetPrice) < 200000) {
+                matched = true;
+              }
+            });
+          }
+          
+          if (matched) {
+            analysis.entities.models.push(car);
+          }
+        });
+      }
+
+      // تحديد إذا كان بحث عن سيارة معينة
+      searchTerms.forEach(term => {
+        if (analysis.entities.models.length === 0) {
+          analysis.entities.requestedCarName = term;
+          analysis.searchedButNotFound = true;
+        }
+      });
+
+      // تحديد النية الأساسية
+      for (const [type, patterns] of Object.entries(CONVERSATION_DATABASE.questionPatterns)) {
+        if (patterns.some(p => lower.includes(p))) {
+          analysis.intent = type;
+          analysis.confidence = 0.8;
+          break;
+        }
+      }
+
+      // إذا لم يتم تحديد النية
+      if (analysis.intent === 'unknown') {
+        if (analysis.entities.models.length > 0 || searchTerms.length > 0) {
+          analysis.intent = 'search';
+          analysis.confidence = 0.7;
+        }
+      }
+
+      // تحليل المشاعر
+      if (CONVERSATION_DATABASE.contextualResponses.positive.some(p => lower.includes(p))) {
+        analysis.sentiment = 'positive';
+      } else if (CONVERSATION_DATABASE.contextualResponses.negative.some(p => lower.includes(p))) {
+        analysis.sentiment = 'negative';
+      } else if (CONVERSATION_DATABASE.contextualResponses.thanks.some(p => lower.includes(p))) {
+        analysis.sentiment = 'thankful';
+      }
+
+      return analysis;
+    }
+
+    // دالة حساب التشابه
+    function similarity(s1, s2) {
+      const longer = s1.length > s2.length ? s1 : s2;
+      const shorter = s1.length > s2.length ? s2 : s1;
+      if (longer.length === 0) return 1.0;
+      const editDistance = levenshteinDistance(longer, shorter);
+      return (longer.length - editDistance) / longer.length;
+    }
+
+    function levenshteinDistance(s1, s2) {
+      const costs = [];
+      for (let i = 0; i <= s1.length; i++) {
+        let lastValue = i;
+        for (let j = 0; j <= s2.length; j++) {
+          if (i === 0) {
+            costs[j] = j;
+          } else if (j > 0) {
+            let newValue = costs[j - 1];
+            if (s1.charAt(i - 1) !== s2.charAt(j - 1)) {
+              newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+            }
+            costs[j - 1] = lastValue;
+            lastValue = newValue;
+          }
+        }
+        if (i > 0) costs[s2.length] = lastValue;
+      }
+      return costs[s2.length];
+    }
+
+    function extractNumbers(text) {
+      const arabicNums = text.match(/[\u0660-\u0669]+/g) || [];
+      const englishNums = text.match(/\d+/g) || [];
+      return [...arabicNums.map(n => parseInt(n.replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 1632))),
+              ...englishNums.map(n => parseInt(n))];
+    }
+
+    // ====== توليد الردود الذكية ======
+    function generateSmartResponse(userMessage, analysis) {
+      conversationContext.push({
+        message: userMessage,
+        analysis: analysis,
+        timestamp: Date.now()
+      });
+
+      // حالة التحية
+      if (analysis.intent === 'greeting') {
+        return CONVERSATION_DATABASE.greetings.responses[
+          Math.floor(Math.random() * CONVERSATION_DATABASE.greetings.responses.length)
+        ];
+      }
+
+      // حالة الشكر
+      if (analysis.sentiment === 'thankful') {
+        return 'العفو! أنا هنا دايماً لخدمتك. لو محتاج أي مساعدة تانية، أنا جاهز!';
+      }
+
+      // حالة البحث عن سيارة غير متوفرة
+      if (analysis.searchedButNotFound && analysis.entities.models.length === 0) {
+        const carName = analysis.entities.requestedCarName;
+        let response = CONVERSATION_DATABASE.notAvailableResponses[
+          Math.floor(Math.random() * CONVERSATION_DATABASE.notAvailableResponses.length)
+        ].replace('{carName}', carName.toUpperCase());
+        
+        // عرض بدائل مشابهة
+        const alternatives = findSimilarCars(carName);
+        if (alternatives.length > 0) {
+          return {
+            text: response + '\n\nشوف البدائل دي:',
+            cars: alternatives.slice(0, 3)
+          };
+        }
+        
+        return response;
+      }
+
+      // حالة البحث الناجح
+      if (analysis.intent === 'search' && analysis.entities.models.length > 0) {
+        return {
+          text: `وجدت ${analysis.entities.models.length} سيارة مناسبة لطلبك:\n\n`,
+          cars: analysis.entities.models.slice(0, 5)
+        };
+      }
+
+      // حالة السعر
+      if (analysis.intent === 'price') {
+        if (analysis.entities.models.length > 0) {
+          const car = analysis.entities.models[0];
+          return {
+            text: `السعر الخاص بـ ${car.name} ${car.model || ''} هو:\n💰 ${car.price} ${car.currency}\n\n✨ ومتاح بالتقسيط المريح!\n\nعايز تعرف تفاصيل التقسيط؟`,
+            cars: [car]
+          };
+        }
+        return 'عايز تعرف سعر أي سيارة بالظبط؟\n\nقولي اسم السيارة وأنا هقولك السعر وكل التفاصيل!';
+      }
+
+      // حالة العنوان
+      if (analysis.intent === 'address' || analysis.intent === 'location') {
+        return `📍 المعرض موجود في:\nمصر - قسم اول الفيوم - شارع الورشة أمام المدرية المالية خلف مسجد ناصر\n\nتعالى زورنا في أي وقت، واحنا هنستقبلك ونساعدك تختار العربية المناسبة!`;
+      }
+
+      // حالة مواعيد العمل
+      if (analysis.intent === 'hours') {
+        return `⏰ مواعيد العمل:\nنحن نعمل يومياً من الساعة 9 صباحاً حتى 9 مساءً\n\nحتى في العطلات والجمعة، احنا في خدمتك!`;
+      }
+
+      // حالة التقسيط
+      if (analysis.intent === 'installment') {
+        return `💳 طبعاً عندنا تقسيط!\n\nلدينا ثلاث انظمة مريحين جداً:\n\n1️⃣ التقسيط المباشر من المعرض\n2️⃣ التقسيط عن طريق الشركات\n3️⃣ تقسيط عن طريق البنوك\n\nأي سيارة بتفكر فيها عشان أقولك تفاصيل التقسيط بتاعها؟`;
+      }
+
+      // حالة المقارنة
+      if (analysis.intent === 'comparison') {
+        if (analysis.entities.models.length >= 2) {
+          const car1 = analysis.entities.models[0];
+          const car2 = analysis.entities.models[1];
+          return {
+            text: `تمام! هقارن ليك بين السيارتين:\n\n🔵 ${car1.name} ${car1.model || ''}\n💰 ${car1.price} ${car1.currency}\n\n🔴 ${car2.name} ${car2.model || ''}\n💰 ${car2.price} ${car2.currency}\n\n💡 ${getComparisonAdvice(car1, car2)}`,
+            cars: [car1, car2]
+          };
+        }
+        return 'عايز تقارن بين أي سيارتين؟\n\nقولي أسماء السيارات وأنا هعمل مقارنة شاملة!';
+      }
+
+      // حالة التوصية
+      if (analysis.intent === 'recommendation') {
+        const recommendations = getRecommendations(analysis);
+        if (recommendations.length > 0) {
+          return {
+            text: 'بناءً على خبرتي، أنصحك بهذه السيارات:\n\n',
+            cars: recommendations
+          };
+        }
+      }
+
+      // البحث الذكي العام
+      const smartResults = smartCarSearch(userMessage);
+      if (smartResults.length > 0) {
+        return {
+          text: 'شايف إن دول ممكن يكونوا مناسبين ليك:\n\n',
+          cars: smartResults.slice(0, 5)
+        };
+      }
+
+      // الرد الافتراضي
+      return 'فهمت إنك مهتم بالسيارات، بس محتاج توضيح أكتر\n\nممكن تقولي:\n• أي ماركة بتفضل؟ (BMW، مرسيدس، تويوتا...)\n• ميزانيتك كام تقريباً؟\n• عايز تعرف عن إيه بالظبط؟\n\nأو لو حابب، أعرض عليك أفضل السيارات المتاحة عندنا!';
+    }
+
+    // البحث عن سيارات مشابهة
+    function findSimilarCars(searchTerm) {
+      return carsDatabase.filter(car => {
+        const name = (car.name || '').toLowerCase();
+        return similarity(searchTerm, name) > 0.3;
+      }).slice(0, 3);
+    }
+
+    // نصيحة المقارنة
+    function getComparisonAdvice(car1, car2) {
+      const price1 = parseInt(car1.price) || 0;
+      const price2 = parseInt(car2.price) || 0;
+      
+      if (price1 < price2) {
+        return `${car1.name} أرخص بـ ${(price2 - price1).toLocaleString()} جنيه، خيار اقتصادي ممتاز!`;
+      } else if (price2 < price1) {
+        return `${car2.name} أرخص بـ ${(price1 - price2).toLocaleString()} جنيه، قيمة ممتازة مقابل السعر!`;
+      }
+      return 'السعر متساوي تقريباً، الاختيار يعتمد على تفضيلاتك الشخصية!';
+    }
+
+    // الحصول على توصيات
+    function getRecommendations(analysis) {
+      let recs = [...carsDatabase];
+      
+      if (analysis.entities.prices.length > 0) {
+        const budget = analysis.entities.prices[0];
+        recs = recs.filter(car => {
+          const price = parseInt(car.price) || 0;
+          return price <= budget * 1.1;
+        });
+      }
+      
+      return recs.sort((a, b) => {
+        const scoreA = (parseInt(a.price) || 999999999) * -1;
+        const scoreB = (parseInt(b.price) || 999999999) * -1;
+        return scoreB - scoreA;
+      }).slice(0, 3);
+    }
+
+    // البحث الذكي المتطور
+    function smartCarSearch(query) {
+      const corrected = correctSpelling(query);
+      const lower = corrected.toLowerCase();
+      let results = [];
+
+      carsDatabase.forEach(car => {
+        let score = 0;
+        const name = (car.name || '').toLowerCase();
+        const model = (car.model || '').toLowerCase();
+        
+        if (similarity(lower, name) > 0.4) score += 10;
+        if (similarity(lower, model) > 0.4) score += 8;
+        if (lower.includes(name) || name.includes(lower.split(' ')[0])) score += 7;
+        if (model && (lower.includes(model) || model.includes(lower))) score += 5;
+        
+        const queryWords = lower.split(' ');
+        const nameWords = name.split(' ');
+        const commonWords = queryWords.filter(w => nameWords.includes(w) && w.length > 2).length;
+        score += commonWords * 3;
+        
+        if (score > 3) {
+          results.push({ car, score });
+        }
+      });
+
+      results.sort((a, b) => b.score - a.score);
+      return results.map(r => r.car);
+    }
+
+    // ====== واجهة المستخدم ======
+    async function loadCarsData() {
+      try {
+        const { data, error } = await db.from(CAR_TABLE).select('*');
+        if (!error && data) {
+          carsDatabase = data;
+          console.log(`✅ تم تحميل ${carsDatabase.length} سيارة من قاعدة البيانات`);
+        }
+      } catch (e) {
+        console.error('❌ خطأ في تحميل البيانات:', e);
+      }
+    }
+
+    menuToggle.addEventListener('click', () => {
+      sideMenu.classList.toggle('active');
+    });
+
+    const input = document.getElementById('input');
+    const send = document.getElementById('send');
+    const msgs = document.getElementById('messages');
+    const clear = document.getElementById('clear');
+
+    function addMsg(text, cls) {
+      const d = document.createElement('div');
+      d.className = `msg ${cls}`;
+      d.innerHTML = text;
+      msgs.appendChild(d);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function showTyping() {
+      const typing = document.createElement('div');
+      typing.className = 'typing';
+      typing.id = 'typing-indicator';
+      typing.innerHTML = '<span></span><span></span><span></span>';
+      msgs.appendChild(typing);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function hideTyping() {
+      const typing = document.getElementById('typing-indicator');
+      if (typing) typing.remove();
+    }
+
+    function formatCarCard(car) {
+      const imageUrl = car.image_url || 'https://placehold.co/600x400/0a1428/ffffff?text=No+Image';
+      return `
+        <div class="car-card">
+          <img src="${imageUrl}" alt="${car.name || 'صورة سيارة'}">
+          <div class="car-name">${car.name || 'سيارة'} ${car.model || ''}</div>
+          <div class="car-details">
+            <div><span class="highlight">💰 السعر:</span> ${car.price || 'غير محدد'} ${car.currency || 'جنيه'}</div>
+            <div><span class="highlight">📊 الحالة:</span> ${car.condition || 'غير محدد'}</div>
+            <div><span class="highlight">⚡ المحرك:</span> ${car.engine_type || 'غير محدد'}</div>
+            <div><span class="highlight">🎨 اللون:</span> ${car.exterior_color || 'غير محدد'}</div>
+            <div><span class="highlight">🛣️ الكيلومترات:</span> ${car.mileage_km || 'غير محدد'} كم</div>
+            ${car.description ? `<div style="margin-top: 8px; color: rgba(255,255,255,0.7);">${car.description}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    async function handleSend() {
+      const text = input.value.trim();
+      if (!text) return;
+      
+      addMsg(text, 'user');
+      input.value = '';
+      showTyping();
+
+      await new Promise(resolve => setTimeout(resolve, 800));
+
+      if (carsDatabase.length === 0) {
+        await loadCarsData();
+      }
+
+      const analysis = advancedNLU(text);
+      const aiResponse = generateSmartResponse(text, analysis);
+      
+      hideTyping();
+
+      let finalMessage = '';
+      
+      if (typeof aiResponse === 'string') {
+        finalMessage = aiResponse;
+      } else if (aiResponse.text) {
+        finalMessage = aiResponse.text;
+        
+        if (aiResponse.cars && aiResponse.cars.length > 0) {
+          finalMessage += '<div style="margin-top: 10px;">';
+          aiResponse.cars.forEach(car => {
+            finalMessage += formatCarCard(car);
+          });
+          finalMessage += '</div>';
+        }
+      }
+
+      addMsg(finalMessage, 'bot');
+    }
+
+    send.onclick = handleSend;
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleSend();
+    });
+
+    clear.onclick = () => {
+      msgs.innerHTML = '';
+      conversationContext = [];
+      addMsg(`مساعد Elsawah AI 🚗
+
+أنا مساعدك الذكي، أفهم كلامك بشكل طبيعي وأقدر أساعدك في:
+
+✨ البحث عن السيارات المناسبة ليك
+💰 معرفة الأسعار والعروض
+📍 عنوان المعرض ومواعيد العمل
+💳 التقسيط والدفع
+⚖️ مقارنة السيارات ببعضها
+
+اتكلم معايا عادي، أنا هفهمك حتى لو في أخطاء إملائية!`, 'bot');
+    };
+
+    loadCarsData();
+  </script>
+</body>
+</html>
