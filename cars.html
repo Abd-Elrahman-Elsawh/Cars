@@ -1059,11 +1059,11 @@
     </div>
 
     <script>
-          const supabaseUrl = process.env.supabaseURL;
-        const supabaseKey = process.env.supabaseKEY;
+          const supabaseUrl = process.env.SUPABASE_URL;
+        const supabaseKey = process.env.SUPABASE_KEY;
         const db = supabase.createClient(supabaseUrl, supabaseKey);
 
-        const ADMIN_SECRET_CODE = process.env.adminPassword;
+        const ADMIN_SECRET_CODE = process.env.ADMIN_CODE;
         const SUPABASE_BUCKET = 'car-images';
         const SUPABASE_CAR_TABLE = 'cars';
         const SUPABASE_TYPE_COLUMN = 'type';
