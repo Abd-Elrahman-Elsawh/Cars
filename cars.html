@@ -1060,14 +1060,14 @@
     </div>
 
     <script>
-          const supabaseUrl = CONFIG.supabase.url;
-        const supabaseKey = CONFIG.supabase.key;
-        const db = supabase.createClient(supabaseUrl, supabaseKey);
+        const supabaseUrl = CONFIG.supabase.url;
+    const supabaseKey = CONFIG.supabase.key;
+    const db = supabase.createClient(supabaseUrl, supabaseKey);
 
-        const ADMIN_SECRET_CODE = CONFIG.admin.secretCode;
-        const SUPABASE_BUCKET = 'car-images';
-        const SUPABASE_CAR_TABLE = 'cars';
-        const SUPABASE_TYPE_COLUMN = 'type';
+    const ADMIN_SECRET_CODE = CONFIG.admin.secretCode;
+    const SUPABASE_BUCKET = CONFIG.storage.bucket;
+    const SUPABASE_CAR_TABLE = CONFIG.database.carTable;
+    const SUPABASE_TYPE_COLUMN = CONFIG.database.typeColumn;
         
         let isAdmin = false;
         let allLoadedCars = [];
