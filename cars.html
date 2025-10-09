@@ -1064,7 +1064,7 @@
         const supabaseKey = CONFIG.supabase.key;
         const db = supabase.createClient(supabaseUrl, supabaseKey);
 
-        const ADMIN_SECRET_CODE = '5871140';
+        const ADMIN_SECRET_CODE = CONFIG.admin.secretCode;
         const SUPABASE_BUCKET = 'car-images';
         const SUPABASE_CAR_TABLE = 'cars';
         const SUPABASE_TYPE_COLUMN = 'type';
