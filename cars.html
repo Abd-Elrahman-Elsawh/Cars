@@ -5,7 +5,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>معرض عبد الرحمن السواح</title>
-
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Cairo:wght@300;400;600;700;900&display=swap');
         
@@ -1059,11 +1058,11 @@
     </div>
 
     <script>
-          const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_KEY;
+        const supabaseUrl = "https://mgcbhtnhxyaybpmqmgny.supabase.co";
+        const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1nY2JodG5oeHlheWJwbXFtZ255Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4ODQ0NTgsImV4cCI6MjA3NDQ2MDQ1OH0.45IGnbt4zjlJCHVFApNaJ_13E4Iz0eea-XBrLR0-umg";
         const db = supabase.createClient(supabaseUrl, supabaseKey);
 
-        const ADMIN_SECRET_CODE = process.env.NEXT_PUBLIC_ADMIN_CODE;
+        const ADMIN_SECRET_CODE = '5871140';
         const SUPABASE_BUCKET = 'car-images';
         const SUPABASE_CAR_TABLE = 'cars';
         const SUPABASE_TYPE_COLUMN = 'type';
