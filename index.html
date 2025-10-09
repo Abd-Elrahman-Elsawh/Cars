@@ -12,14 +12,15 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
+            font-family: 'Tajawal', 'Cairo', sans-serif;
         }
 
         body {
-            background: #020c1f;
+            background: #0a0e1a;
             color: white;
             overflow-x: hidden;
             min-height: 100vh;
+            position: relative;
         }
 
         body::before {
@@ -30,91 +31,253 @@
             width: 100%;
             height: 100%;
             background:
-                radial-gradient(800px circle at 20% 30%, rgba(99,234,241,0.12) 0%, transparent 50%),
-                radial-gradient(600px circle at 80% 70%, rgba(245,180,29,0.12) 0%, transparent 50%),
-                radial-gradient(400px circle at 60% 30%, rgba(29,83,245,0.12) 0%, transparent 50%);
+                radial-gradient(circle at 15% 20%, rgba(32, 54, 218, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(9, 86, 137, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(60, 11, 184, 0.08) 0%, transparent 50%);
             z-index: -1;
-            pointer-events: none;
-            animation: gradientShift 15s ease infinite;
+            animation: luxuryGlow 20s ease-in-out infinite;
         }
 
-        @keyframes gradientShift {
+        @keyframes luxuryGlow {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
+            50% { opacity: 0.7; }
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255,255,255,0.01) 2px,
+                    rgba(255,255,255,0.01) 4px
+                );
+            z-index: -1;
+            pointer-events: none;
         }
 
         ::-webkit-scrollbar {
-            width: 10px;
+            width: 12px;
         }
         ::-webkit-scrollbar-track {
-            background: rgba(255,255,255,0.05);
-            border-radius: 10px;
+            background: rgba(10,14,26,0.8);
+            border-left: 1px solid rgba(218,165,32,0.2);
         }
         ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #63eaf1, #1d53f5);
+            background: linear-gradient(180deg, #daa520, #b8860b);
             border-radius: 10px;
-            border: 2px solid rgba(0,0,0,0.2);
+            border: 2px solid rgba(10,14,26,0.5);
+            box-shadow: 0 0 10px rgba(218,165,32,0.5);
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ffd700, #daa520);
         }
 
-        /* Header */
         .header {
-            background: linear-gradient(150deg, rgba(3,20,22,0.98) 0%, rgba(19,25,34,0.98) 100%);
-            backdrop-filter: blur(20px);
+            background: linear-gradient(135deg, rgba(10,14,26,0.95) 0%, rgba(15,20,35,0.95) 100%);
+            backdrop-filter: blur(20px) saturate(180%);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 40px;
-            height: 90px;
+            padding: 0 60px;
+            height: 100px;
             position: sticky;
             top: 0;
             width: 100%;
             z-index: 1000;
-            border-bottom: 2px solid rgba(99,234,241,0.2);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            border-bottom: 1px solid rgba(218,165,32,0.3);
+            box-shadow: 
+                0 8px 32px rgba(0,0,0,0.6),
+                inset 0 1px 0 rgba(255,255,255,0.05);
         }
 
         .logo {
-            font-size: 36px;
+            font-size: 42px;
             font-weight: 900;
-            background: linear-gradient(135deg, #63eaf1, #1d53f5);
+            background: linear-gradient(135deg, #ffd700 0%, #daa520 50%, #b8860b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 40px rgba(99,234,241,0.4);
-            letter-spacing: 1px;
-            transition: transform 0.3s;
+            text-shadow: 0 0 60px rgba(218,165,32,0.6);
+            letter-spacing: 2px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            filter: drop-shadow(0 4px 12px rgba(218,165,32,0.4));
+        }
+
+        .logo::before {
+            content: '◆';
+            position: absolute;
+            right: -35px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #daa520;
+            font-size: 20px;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+            50% { opacity: 0.5; transform: translateY(-50%) scale(1.2); }
         }
 
         .logo:hover {
             transform: scale(1.05);
+            filter: drop-shadow(0 6px 20px rgba(218,165,32,0.8));
         }
 
         .nav {
             display: flex;
-            gap: 15px;
+            gap: 25px;
             align-items: center;
         }
 
         .nav li, .nav a li {
             list-style: none;
-            color: rgba(255,255,255,0.85);
-            padding: 14px 28px;
-            border-radius: 15px;
+            color: rgba(255,255,255,0.9);
+            padding: 16px 32px;
+            border-radius: 12px;
             cursor: pointer;
             position: relative;
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             font-weight: 600;
-            font-size: 16px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 17px;
+            background: linear-gradient(135deg, rgba(218,165,32,0.1), rgba(184,134,11,0.1));
+            border: 1px solid rgba(218,165,32,0.3);
+            overflow: hidden;
+        }
+
+        .nav li::before, .nav a li::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav li:hover::before, .nav a li:hover::before {
+            left: 100%;
         }
 
         .nav li:hover, .nav a li:hover {
-            background: linear-gradient(135deg, rgba(99,234,241,0.25), rgba(29,83,245,0.25));
-            color: white;
+            background: linear-gradient(135deg, rgba(218,165,32,0.3), rgba(184,134,11,0.3));
+            color: #ffd700;
             transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(99,234,241,0.3);
-            border-color: rgba(99,234,241,0.4);
+            box-shadow: 
+                0 10px 30px rgba(218,165,32,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            border-color: rgba(218,165,32,0.6);
         }
+
+        a {
+            text-decoration: none;
+        }
+
+        .toggle {
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: all 0.4s;
+            filter: drop-shadow(0 0 12px rgba(218,165,32,0.6));
+        }
+
+  
+
+        .menu {
+            width: 420px;
+            height: calc(100vh - 100px);
+            overflow-y: auto;
+            position: fixed;
+            background: linear-gradient(135deg, rgba(26, 20, 10, 0.98) 0%, rgba(33, 35, 15, 0.98) 100%);
+            backdrop-filter: blur(30px) saturate(180%);
+            z-index: 999;
+            top: 100px;
+            right: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            transform: translateX(100%);
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 2px solid rgba(218,165,32,0.3);
+            box-shadow: -15px 0 60px rgba(0,0,0,0.8);
+        }
+
+        .menu.active {
+            transform: translateX(0);
+        }
+
+        .menu::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .menu::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #daa520, #b8860b);
+            border-radius: 10px;
+        }
+
+        .menu ul {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 25px;
+        }
+
+        .menu ul li {
+            color: white;
+            padding: 20px 18px;
+            border-bottom: 1px solid rgba(218,165,32,0.2);
+            cursor: pointer;
+            transition: all 0.4s;
+            font-weight: 600;
+            border-radius: 15px;
+            background: rgba(218,165,32,0.05);
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #ffd700, #daa520);
+            transform: scaleY(0);
+            transition: transform 0.4s;
+        }
+
+        .menu ul li:hover::before {
+            transform: scaleY(1);
+        }
+
+        .menu ul li:hover {
+            background: linear-gradient(90deg, rgba(218,165,32,0.2), rgba(184,134,11,0.15));
+            transform: translateX(-8px);
+            box-shadow: 0 6px 20px rgba(218,165,32,0.3);
+            border-color: rgba(218,165,32,0.5);
+        }
+
+        .menu-title {
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffd700, #daa520);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(218,165,32,0.4);
+            letter-spacing: 1px;
+        }
+
 
         a {
             text-decoration: none;
@@ -152,11 +315,11 @@
         .hero-content h1 {
             font-size: 4rem;
             font-weight: 900;
-            background: linear-gradient(135deg, #63eaf1, #1d53f5);
+            background: linear-gradient(135deg, #e3f163, #f5c31d);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 30px;
-            text-shadow: 0 0 40px rgba(99,234,241,0.5);
+            text-shadow: 0 0 40px rgba(241, 236, 99, 0.5);
             animation: fadeInUp 1s ease;
         }
 
@@ -199,25 +362,25 @@
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #63eaf1, #1d53f5);
+            background: linear-gradient(135deg, #cbf163, #f5a61d);
             color: #020c1f;
-            box-shadow: 0 10px 30px rgba(99,234,241,0.4);
+            box-shadow: 0 10px 30px rgba(229, 241, 99, 0.4);
         }
 
         .btn-primary:hover {
             transform: translateY(-3px);
-            box-shadow: 0 15px 40px rgba(99,234,241,0.6);
+            box-shadow: 0 15px 40px rgba(241, 194, 99, 0.6);
         }
 
         .btn-secondary {
             background: rgba(255,255,255,0.1);
             color: white;
-            border: 2px solid rgba(99,234,241,0.5);
+            border: 2px solid rgba(241, 198, 99, 0.5);
         }
 
         .btn-secondary:hover {
-            background: rgba(99,234,241,0.2);
-            border-color: #63eaf1;
+            background: rgba(241, 208, 99, 0.2);
+            border-color: #f1ef63;
             transform: translateY(-3px);
         }
 
@@ -233,7 +396,7 @@
             font-weight: 900;
             text-align: center;
             margin-bottom: 60px;
-            background: linear-gradient(135deg, #63eaf1, #1d53f5);
+            background: linear-gradient(135deg, #f1ec63, #f5e71d);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -245,7 +408,7 @@
         }
 
         .car-card {
-            background: linear-gradient(145deg, rgba(15,25,40,0.95), rgba(10,20,35,0.95));
+            background: linear-gradient(145deg, rgba(40, 35, 15, 0.95), rgba(31, 35, 10, 0.95));
             border-radius: 20px;
             overflow: hidden;
             transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -253,7 +416,7 @@
             box-shadow: 
                 0 10px 40px rgba(0,0,0,0.5),
                 inset 0 1px 0 rgba(255,255,255,0.1);
-            border: 1px solid rgba(99,234,241,0.15);
+            border: 1px solid rgba(241, 236, 99, 0.15);
             position: relative;
         }
 
@@ -264,7 +427,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, rgba(99,234,241,0.1), rgba(29,83,245,0.1));
+            background: linear-gradient(135deg, rgba(241, 236, 99, 0.1), rgba(245, 241, 29, 0.1));
             opacity: 0;
             transition: opacity 0.5s;
             z-index: 1;
@@ -278,9 +441,9 @@
         .car-card:hover {
             transform: translateY(-10px) scale(1.02);
             box-shadow: 
-                0 20px 60px rgba(99,234,241,0.4),
-                0 0 40px rgba(29,83,245,0.3);
-            border-color: rgba(99,234,241,0.5);
+                0 20px 60px rgba(241, 239, 99, 0.4),
+                0 0 40px rgba(205, 245, 29, 0.3);
+            border-color: rgba(217, 241, 99, 0.5);
         }
 
         .car-card img {
@@ -328,11 +491,11 @@
 
         /* Contact Section */
         .contact-section {
-            background: linear-gradient(150deg, rgba(10,20,40,0.95), rgba(15,25,45,0.95));
+            background: linear-gradient(150deg, rgba(10, 33, 40, 0.95), rgba(15, 17, 45, 0.95));
             padding: 80px 40px;
             margin: 40px;
             border-radius: 30px;
-            border: 2px solid rgba(99,234,241,0.2);
+            border: 2px solid rgba(241, 236, 99, 0.2);
         }
 
         .contact-grid {
@@ -345,7 +508,7 @@
 
         .contact-info h3 {
             font-size: 2rem;
-            color: #63eaf1;
+            color: #f1ef63;
             margin-bottom: 30px;
         }
 
@@ -357,18 +520,18 @@
             padding: 20px;
             background: rgba(255,255,255,0.05);
             border-radius: 15px;
-            border: 1px solid rgba(99,234,241,0.1);
+            border: 1px solid rgba(229, 241, 99, 0.1);
             transition: all 0.3s;
         }
 
         .contact-item:hover {
-            background: rgba(99,234,241,0.1);
+            background: rgba(241, 241, 99, 0.1);
             transform: translateX(-5px);
         }
 
         .contact-icon {
             font-size: 1.5rem;
-            color: #63eaf1;
+            color: #f1e063;
         }
 
         .contact-text {
@@ -376,7 +539,7 @@
         }
 
         .contact-text h4 {
-            color: #63eaf1;
+            color: #f1dc63;
             margin-bottom: 5px;
         }
 
@@ -407,7 +570,7 @@
         }
 
         .modal-content {
-            background: linear-gradient(150deg, rgba(10,20,40,0.98), rgba(15,25,45,0.98));
+            background: linear-gradient(150deg, rgba(40, 28, 10, 0.98), rgba(45, 42, 15, 0.98));
             width: 95%;
             max-width: 1400px;
             max-height: 90vh;
@@ -415,7 +578,7 @@
             padding: 40px;
             position: relative;
             overflow-y: auto;
-            border: 2px solid rgba(99,234,241,0.2);
+            border: 2px solid rgba(241, 220, 99, 0.2);
             box-shadow: 0 20px 80px rgba(0,0,0,0.8);
             animation: slideUp 0.5s ease;
         }
@@ -479,7 +642,7 @@
 
         .detail-item strong {
             display: block;
-            color: #63eaf1;
+            color: #f1ef63;
             margin-bottom: 5px;
         }
 
@@ -490,7 +653,7 @@
             left: 30px;
             width: 70px;
             height: 70px;
-            background: linear-gradient(135deg, #1d53f5, #63eaf1);
+            background: linear-gradient(135deg, #f5c31d, #f1ec63);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -504,10 +667,10 @@
 
         @keyframes pulse {
             0%, 100% {
-                box-shadow: 0 10px 30px rgba(29,83,245,0.5);
+                box-shadow: 0 10px 30px rgba(245, 241, 29, 0.5);
             }
             50% {
-                box-shadow: 0 15px 40px rgba(29,83,245,0.8);
+                box-shadow: 0 15px 40px rgba(245, 216, 29, 0.8);
             }
         }
 
@@ -2330,7 +2493,6 @@
         <nav class="nav">
             <a href="#"><li>الرئيسية</li></a>
             <a href="cars.html"><li>السيارات</li></a>
-            <a href="ai.html"><li>المساعد الذكي</li></a>
         </nav>
     </div>
 
@@ -2342,7 +2504,6 @@
             <p>اكتشف مجموعتنا المختارة من أفخم وأحدث السيارات الجديدة والمستعملة. نلتزم بالجودة والشفافية لضمان أفضل تجربة شراء.</p>
             <div class="hero-buttons">
                 <a href="cars.html" class="btn btn-primary">تصفح السيارات</a>
-                <a href="ai.html" class="btn btn-secondary">المساعد الذكي</a>
             </div>
         </div>
     </section>
@@ -2367,9 +2528,19 @@
                         <p>مصر - قسم اول الفيوم - شارع الورشة أمام المدرية المالية خلف مسجد ناصر</p>
                     </div>
                 </div>
-                  <h3>الأخبار</h3>
                 <div class="contact-item">
-                  
+                    <div class="contact-icon">📞</div>
+                    <div class="contact-text">
+                        <h4>الهاتف</h4>
+                        <p>01005871140</p>
+                        <p>01003936582</p>
+
+                    </div>
+                </div>    
+                                                <h3>الأخبار</h3>
+
+                <div class="contact-item">
+
                 </div>
              
             </div>
