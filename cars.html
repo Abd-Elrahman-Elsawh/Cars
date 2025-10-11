@@ -1058,11 +1058,12 @@
     </div>
 
     <script>
-        const supabaseUrl = "https://mgcbhtnhxyaybpmqmgny.supabase.co";
-        const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1nY2JodG5oeHlheWJwbXFtZ255Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg4ODQ0NTgsImV4cCI6MjA3NDQ2MDQ1OH0.45IGnbt4zjlJCHVFApNaJ_13E4Iz0eea-XBrLR0-umg";
-        const db = supabase.createClient(supabaseUrl, supabaseKey);
+       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_KEY;
+const db = supabase.createClient(supabaseUrl, supabaseKey);
 
-        const ADMIN_SECRET_CODE = '5871140';
+const ADMIN_SECRET_CODE = import.meta.env.VITE_ADMIN_SECRET_CODE;
+
         const SUPABASE_BUCKET = 'car-images';
         const SUPABASE_CAR_TABLE = 'cars';
         const SUPABASE_TYPE_COLUMN = 'type';
